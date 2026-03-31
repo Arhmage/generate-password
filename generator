@@ -1,0 +1,153 @@
+import random
+import time
+
+default_settings = {"use_numbers": True,
+                    "special_symbols": True,
+                    "register": "Small and Big",}
+
+nums = ['0','1','2','3','4','5','6','7','8','9']
+eng_str = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']
+eng_STR = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
+special_symbols = ['±', '∏', '₿', '€', '₣', '@', '&', '~', 'ƒ', '◊', '▄▀▄▀', '♛', '∞', '§', '©']
+
+def randomize(typer_symbols):
+
+    global nums, eng_str, eng_STR, special_symbols
+
+    symbols = {'numbers': nums,
+               'STR': eng_STR,
+               'str': eng_str,
+               'special': special_symbols}
+    
+    for type in range(len(typer_symbols)):
+        for symbol in symbols:
+            if symbol == typer_symbols[type]:
+                typer_symbols[type] = random.choice(symbols[symbol])
+            else:
+                pass
+
+    password = "".join(typer_symbols)
+
+    print(password)
+
+def unpack():
+
+    numbers = []
+
+    for num in range(1, 17):
+        numbers.insert(num, num)
+    return numbers
+
+def generator(settings):
+
+    global default_settings
+
+    password = unpack()
+
+    symbols = [0, 1, 2 ,3]
+
+    for setting in default_settings:
+        if settings[setting] == default_settings[setting]:
+            pass
+        else:
+            if setting == "use_numbers":
+                symbols.remove(0)
+            elif setting == "special_symbols":
+                symbols.remove(1)
+            elif settings[setting].lower() == 'small':
+                symbols.remove(3)
+            elif settings[setting].lower() == 'big':
+                symbols.remove(2)
+
+    for pos in range(len(password)):
+        password[pos] = random.choice(symbols)
+    id_symbols = {0: "numbers",
+                  1: "special",
+                  2: "str",
+                  3: "STR",
+                  }
+    
+    for num_symbol in range(len(password)):
+        for id in id_symbols:
+            if id == password[num_symbol]:
+                password[num_symbol] = id_symbols[id]
+            else:
+                pass
+
+    randomize(password)
+
+def take_data_1_type(text,text_2=""):
+
+    data = input(text)
+
+    text_err = f'\nУказанного вами параметра: {data}, не существует.\n'
+
+    if data.lower() != "true" and data.lower() != 'false' and data.lower() != 'default' and data.lower() != "":
+
+        if text_2 != "":
+            return print(text_err), time.sleep(3), print(text_2), take_data_1_type(text, text_2)
+        else:
+            return print(text_err), time.sleep(3), take_data_1_type(text)
+        
+    elif data.lower() == 'false':
+        data = False
+        return data
+    
+    else:
+        data = True
+        return data
+    
+def take_data_2_type(text, text_2=""):
+
+    data = input(text)
+
+    text_err = f'\nУказанного вами параметра: {data}, не существует.\n'
+
+    if data.lower() != "small" and data.lower() != 'big' and data.lower() != 'small and big' and data != 'default' and data != "":
+        
+        if text_2 != "":
+            return print(text_err), time.sleep(3), print(text_2), take_data_1_type(text, text_2)
+        else:
+            return print(text_err), time.sleep(3), take_data_1_type(text)
+   
+    elif data.lower() == 'default' or data.lower() == "":
+        data = 'Small and Big'
+        return data
+    
+    else:
+        return data
+    
+def user_settings():
+    
+    print('\tУкажите нужные вам параметры.\nЕсли вы хотите оставить значение по умолчанию укажите: "default", или нажмите: "Enter"')
+    
+    time.sleep(3)
+    
+    print()
+    
+    use_numbers = take_data_1_type('"use_numbers": True | ')
+    special_symbols = take_data_1_type('"special_symbols": True | ', f'"use_numbers": True | {use_numbers}')
+    register = take_data_2_type('"register": Small and Big | ', f'"use_numbers": True | {use_numbers}\n"special_symbols": True | {special_symbols}')
+    
+    user_settings = {"use_numbers": use_numbers,
+                "special_symbols": special_symbols,
+                "register": register,}
+    
+    generator(user_settings)
+
+def menu():
+
+    is_user_settings = input('\tГЕНЕРАТОР ПАРОЛЕЙ\nХотите ли вы настроить программу самостоятельно? [Да\Нет]')
+    
+    print()
+    
+    if is_user_settings.lower() == 'да':
+        user_settings()
+    elif is_user_settings.lower() == 'нет':
+        global default_settings
+        settings = default_settings
+        generator(settings)
+    else:
+        return print(f'Указанного вами варианта: "{is_user_settings}", программа не предполагает (используйте [Да\Нет])'), time.sleep(5), menu()
+
+menu() 
